@@ -5,11 +5,10 @@ import { expect, test } from '../fixtures/test';
  * caller-controlled scalars straight into the persistence layer: numeric {id}
  * path segments and the /api/activity pagination params.
  *
- * The server uses Spring Data JPA with fully parameterised queries, so these
- * are negative tests. Every {id} path variable binds to a Java `Long`; a
- * payload that isn't a plain number fails conversion with
- * MethodArgumentTypeMismatchException, which ApiExceptionHandler maps to 400 —
- * BEFORE any repository method runs.
+ * The server uses SeaORM with fully parameterised queries, so these
+ * are negative tests. Every {id} path segment is parsed to an integer first; a
+ * payload that isn't a plain number is answered with 400 — BEFORE any repository
+ * function runs.
  *
  * ORACLE: a 500 means the raw payload reached and broke a query (the failure we
  * are hunting). A 2xx on a malformed id would mean it parsed and then
@@ -36,8 +35,8 @@ const ID_PAYLOADS = [
 /**
  * Every endpoint that takes a numeric {id} path segment, with the HTTP verbs it
  * exposes. PUT routes carry a syntactically valid body so the request would be
- * well-formed if the id ever parsed (it must not). Mirrors the controllers under
- * server/src/main/java/com/marc/finance/web/*Controller.java.
+ * well-formed if the id ever parsed (it must not). Mirrors the routes in
+ * server/src/features/<name>/mod.rs.
  */
 const ID_ROUTES: ReadonlyArray<{
   name: string;
@@ -120,7 +119,7 @@ test.describe('SQL injection — numeric {id} path segments reject payloads at p
 });
 
 /**
- * Pagination payloads for GET /api/activity. ActivityController clamps sane ints
+ * Pagination payloads for GET /api/activity. The activity handler clamps sane ints
  * (page -> max(0,page), size -> min(100,max(1,size))), so a well-formed integer
  * returns 200 with clamped results while a non-integer fails binding with 400.
  * Neither may ever surface as a 500.

@@ -6,7 +6,7 @@ import { ActivityPage } from '../pages/activity.page';
 import { E2E_PASSWORD, uniqueEmail, uniqueName } from '../utils/data';
 
 /**
- * Advanced SQL-injection regression tests. The server uses Spring Data JPA with
+ * Advanced SQL-injection regression tests. The server uses SeaORM with
  * parameterised queries, so every payload here must be treated as inert *data*.
  * Three angles the flat name/note tests in security-sql-injection.spec.ts don't
  * cover:

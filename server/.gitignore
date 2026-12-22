@@ -1,12 +1,2 @@
-.gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
-.idea/
-*.iml
-out/
-bin/
+target/
 .DS_Store
-.project
-.classpath
-.settings/
-.factorypath

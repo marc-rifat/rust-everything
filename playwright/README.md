@@ -8,7 +8,7 @@ npx playwright install
 npm test
 ```
 
-This starts the app on a throwaway database. It needs JDK 25 and the client's packages (`npm ci` in `client/`).
+This starts the app on a throwaway database. It needs Docker, Rust and the client's packages (`npm ci` in `client/`).
 
 To test an app that is already running:
 

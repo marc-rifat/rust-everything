@@ -4,8 +4,7 @@
  * Used by fixtures for fast setup/teardown: create a throwaway user, seed data
  * with a bearer token, and delete the user's account when the test finishes.
  *
- * Endpoint contracts mirror server/src/main/java/com/marc/finance/web/*Controller.java
- * and dto/*.java exactly.
+ * Endpoint contracts mirror server/src/features/<name>/handlers.rs and dto.rs exactly.
  */
 
 import type { BrowserContext } from '@playwright/test';

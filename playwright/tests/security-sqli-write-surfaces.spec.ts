@@ -7,7 +7,7 @@ import { E2E_PASSWORD, uniqueEmail, uniqueName } from '../utils/data';
  * SQL-injection regression tests for WRITE surfaces the base
  * security-sql-injection.spec.ts does NOT cover.
  *
- * The server uses Spring Data JPA with parameterised queries, so payloads must
+ * The server uses SeaORM with parameterised queries, so payloads must
  * be treated as inert literal *data*, never executed. Each test proves the same
  * two things the base spec proves — but for labels, targets, currencies, the
  * signup displayName, array-element injection, and the UPDATE (PUT) paths:

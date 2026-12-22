@@ -1,14 +1,14 @@
-# Build the Spring Boot jar
-FROM eclipse-temurin:25-jdk AS build
+FROM rust:1.100-slim-trixie AS build
 WORKDIR /app
-COPY gradlew settings.gradle build.gradle ./
-COPY gradle gradle
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY migrations migrations
 COPY src src
-RUN ./gradlew --no-daemon bootJar
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/app/target \
+    cargo build --release --locked \
+    && cp target/release/ledgerline-server /usr/local/bin/ledgerline-server
 
-# Run it
-FROM eclipse-temurin:25-jre
-WORKDIR /app
-COPY --from=build /app/build/libs/*.jar app.jar
+FROM gcr.io/distroless/cc-debian13:nonroot
+COPY --from=build /usr/local/bin/ledgerline-server /usr/local/bin/ledgerline-server
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["/usr/local/bin/ledgerline-server"]

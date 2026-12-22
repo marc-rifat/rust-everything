@@ -6,7 +6,7 @@ import { DashboardPage } from '../pages/dashboard.page';
  * Dashboard specs. Data is seeded through the API (fast) into the per-test
  * throwaway user, then asserted through the UI.
  *
- * Server semantics (DashboardService): Income/Expenses are the sums of
+ * Server semantics: Income/Expenses are the sums of
  * INCOME/EXPENSE transactions, Net savings is the difference, Total savings
  * is the sum of account balances.
  */

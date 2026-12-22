@@ -9,18 +9,11 @@ export default defineConfig({
   webServer: useLocalStack
     ? [
         {
-          command: './gradlew bootRun',
-          cwd: '../server',
+          command: './local-server.sh',
           url: 'http://localhost:8081/api/config',
           reuseExistingServer: false,
           timeout: 300_000,
-          env: {
-            PORT: '8081',
-            SPRING_DATASOURCE_URL: 'jdbc:h2:mem:e2e;DB_CLOSE_DELAY=-1',
-            SPRING_DATASOURCE_USERNAME: 'sa',
-            SPRING_DATASOURCE_PASSWORD: '',
-            SPRING_JPA_HIBERNATE_DDL_AUTO: 'create-drop',
-          },
+          gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
         },
         {
           command: 'npx ng serve --port 4201 --proxy-config proxy.e2e.conf.json',

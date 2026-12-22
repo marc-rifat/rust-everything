@@ -5,8 +5,8 @@ import { FeatureFlagsPage } from '../pages/feature-flags.page';
 /**
  * Feature flags. The seeded default is ON, so these cover the enabled path
  * end-to-end: the public /api/config contract and the resulting UI. (The disabled
- * path — 403 + hidden controls — is exercised against H2 in the server's
- * FeatureFlagApiTest, never against this shared deployment.)
+ * path — 403 + hidden controls — is exercised in
+ * server/tests/feature_flags.rs, never against this shared deployment.)
  */
 test.describe('Feature flags — account deletion', () => {
   test('GET /api/config is public and reports account deletion enabled', async ({ api }) => {

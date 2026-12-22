@@ -9,7 +9,7 @@ import { TransactionsPage } from '../pages/transactions.page';
 /**
  * SQL-injection security tests.
  *
- * The server uses Spring Data JPA with parameterised queries, so these are
+ * The server uses SeaORM with parameterised queries, so these are
  * negative tests: injection payloads must be treated as inert *data*, never
  * executed. We prove two things:
  *   1. Auth cannot be bypassed — no payload ever yields a token, and the server
