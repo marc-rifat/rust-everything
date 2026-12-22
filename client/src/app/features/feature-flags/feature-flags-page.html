@@ -1,0 +1,81 @@
+<div class="page flags-page">
+  <div class="flags-layout">
+    <aside class="flags-intro">
+      <div class="overline">Runtime controls</div>
+      <h1>Feature flags</h1>
+      <p class="lede">
+        Every switch on this page is live for everyone, instantly. Flags are stored in the
+        database and read on each request — no restart, no redeploy.
+      </p>
+      @if (!loading()) {
+        <div class="flags-tally">
+          <span class="tally-dot" [class.quiet]="activeCount() === 0"></span>
+          <span class="num">{{ activeCount() }}</span>
+          <span class="tally-sep">of</span>
+          <span class="num">{{ flags().length }}</span>
+          <span>live</span>
+        </div>
+      }
+      <p class="fine">
+        Open control surface — no sign-in needed. The API stays the enforcer: a
+        disabled flag answers every gated request with 403.
+      </p>
+    </aside>
+
+    <section class="flags-board">
+      @if (error(); as message) {
+        <div class="alert" role="alert">{{ message }}</div>
+      }
+
+      @if (loading()) {
+        <ul class="flag-list" aria-hidden="true">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <li class="flag-row">
+              <div class="flag-info">
+                <div class="skeleton" style="width: 38%; height: 16px"></div>
+                <div class="skeleton" style="width: 82%; height: 12px; margin-top: 10px"></div>
+                <div class="skeleton" style="width: 46%; height: 11px; margin-top: 8px"></div>
+              </div>
+              <div class="skeleton switch-skeleton"></div>
+            </li>
+          }
+        </ul>
+      } @else if (flags().length === 0) {
+        <div class="card empty">
+          <app-icon name="gear" [size]="34" />
+          <span class="empty-title">No feature flags</span>
+          <p>There are no runtime flags to configure right now.</p>
+        </div>
+      } @else {
+        <ul class="flag-list">
+          @for (flag of flags(); track flag.name; let i = $index) {
+            <li class="flag-row" [class.off]="!flag.enabled" [style.--index]="i">
+              <div class="flag-info">
+                <div class="flag-top">
+                  <span class="flag-name">{{ title(flag.name) }}</span>
+                  <span class="flag-state" [class.live]="flag.enabled">
+                    {{ flag.enabled ? 'Live' : 'Off' }}
+                  </span>
+                </div>
+                <p class="flag-blurb">{{ blurb(flag.name) }}</p>
+                @if (gates(flag.name); as endpoint) {
+                  <code class="flag-gates">{{ endpoint }}</code>
+                }
+              </div>
+              <button type="button" class="switch" role="switch"
+                      [class.on]="flag.enabled" [attr.aria-checked]="flag.enabled"
+                      [attr.aria-label]="title(flag.name)"
+                      [disabled]="saving() === flag.name" (click)="toggle(flag)">
+                <span class="switch-thumb"></span>
+              </button>
+            </li>
+          }
+        </ul>
+        <p class="board-note">
+          Turning a flag off hides its controls in the app and locks its endpoint —
+          already signed-in users are cut off too.
+        </p>
+      }
+    </section>
+  </div>
+</div>

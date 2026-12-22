@@ -1,0 +1,86 @@
+<div class="page">
+  @if (error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  <form class="panel add-form" (ngSubmit)="add()">
+    <div class="field grow">
+      <label for="label-name">New label</label>
+      <input id="label-name" class="input" name="name" [(ngModel)]="newName"
+             placeholder="e.g. Liquid, Retirement, Debt…" />
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="swatches">
+        @for (color of colors; track color) {
+          <button type="button" class="swatch" [class.selected]="newColor === color"
+                  [style.background]="color" (click)="newColor = color"
+                  [attr.aria-label]="'Pick color ' + color"></button>
+        }
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="saving() || !newName.trim()">
+      <app-icon name="plus" [size]="16" /> Add
+    </button>
+  </form>
+
+  @if (loading()) {
+    <div class="card col">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton" style="width: 100%; height: 42px; margin: 8px 0"></div>
+      }
+    </div>
+  } @else if (labels().length === 0) {
+    <div class="card empty">
+      <app-icon name="bookmark" [size]="34" />
+      <span class="empty-title">No labels yet</span>
+      <p>Create a label above, then assign it to accounts to see grouped balances on the dashboard.</p>
+    </div>
+  } @else {
+    <div class="card col">
+      <ul class="rows label-rows">
+        @for (label of labels(); track label.id) {
+          <li>
+            @if (editingId() === label.id) {
+              <div class="label-row editing">
+                <input class="input" [(ngModel)]="editName" (keyup.enter)="saveEdit(label)"
+                       (keyup.escape)="cancelEdit()" autofocus />
+                <div class="swatches">
+                  @for (color of colors; track color) {
+                    <button type="button" class="swatch" [class.selected]="editColor === color"
+                            [style.background]="color" (click)="editColor = color"
+                            [attr.aria-label]="'Pick color ' + color"></button>
+                  }
+                </div>
+                <button class="btn-icon" (click)="saveEdit(label)" aria-label="Save label">
+                  <app-icon name="check" [size]="16" />
+                </button>
+                <button class="btn-icon" (click)="cancelEdit()" aria-label="Cancel edit">
+                  <app-icon name="close" [size]="16" />
+                </button>
+              </div>
+            } @else {
+              <div class="label-row hover-actions">
+                <span class="label-dot" [style.background]="label.color"></span>
+                <span class="label-name">{{ label.name }}</span>
+                @if (confirmingDelete() === label.id) {
+                  <button class="btn btn-danger btn-confirm" (click)="requestDelete(label)">Confirm</button>
+                  <button class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                    <app-icon name="close" [size]="15" />
+                  </button>
+                } @else {
+                  <button class="btn-icon" (click)="startEdit(label)" [attr.aria-label]="'Edit ' + label.name">
+                    <app-icon name="pencil" [size]="15" />
+                  </button>
+                  <button class="btn-icon" (click)="requestDelete(label)" [attr.aria-label]="'Delete ' + label.name">
+                    <app-icon name="trash" [size]="15" />
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

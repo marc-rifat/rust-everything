@@ -1,0 +1,191 @@
+.list-card {
+  padding: 6px 22px;
+}
+
+.acc-skeleton {
+  padding: 10px 0;
+
+  .skeleton {
+    width: 100%;
+    height: 38px;
+  }
+}
+
+/* Shared column template for the header and every row */
+.acc-grid {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 2fr) minmax(0, 1fr) 90px 150px minmax(84px, max-content);
+  gap: 14px;
+  align-items: center;
+}
+
+/* Last-updated date, leading each row like the income/expenses tables */
+.acc-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .acc-day { font-size: 16px; font-weight: 600; line-height: 1.1; }
+  .acc-mon { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+}
+
+.acc-head {
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.acc-row {
+  padding: 13px 0;
+}
+
+.acc-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.account-name {
+  font-weight: 600;
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Type badge shown under the name only on small screens */
+.acc-meta-sm {
+  display: none;
+}
+
+.acc-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.labels-field {
+  margin-top: 14px;
+}
+
+.label-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.label-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: 500 13px var(--font-ui);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+
+  &:hover { border-color: var(--ink-3); }
+
+  &.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+}
+
+.acc-currency {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.account-balance {
+  font-weight: 600;
+  font-size: 15px;
+  justify-self: end;
+
+  &.neg { color: var(--negative); }
+}
+
+.acc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.btn-confirm {
+  padding: 5px 10px;
+  font-size: 12.5px;
+  border: 1px solid rgba(176, 67, 45, 0.35);
+}
+
+.form-panel {
+  animation: page-in 0.35s var(--ease) both;
+}
+
+.form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h2 { font-size: 16px; font-weight: 600; }
+}
+
+@media (max-width: 760px) {
+  .acc-grid {
+    grid-template-columns: 76px minmax(0, 1fr) auto auto;
+    gap: 10px;
+  }
+
+  .hide-sm { display: none; }
+  .acc-meta-sm { display: flex; align-items: center; gap: 8px; }
+}
+
+.acc-when {
+  display: none;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .label-option { min-height: 40px; }
+}
+
+@media (max-width: 560px) {
+  .list-card { padding: 4px 16px; }
+
+  .acc-head {
+    display: flex;
+    gap: 18px;
+
+    > span { display: none; }
+    .sort-btn.right { margin-left: auto; }
+  }
+
+  .acc-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main balance'
+      'main actions';
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 10px 0;
+
+    .acc-date { display: none; }
+    .acc-main { grid-area: main; gap: 5px; }
+    .account-balance { grid-area: balance; align-self: end; }
+    .acc-actions { grid-area: actions; margin-right: -8px; }
+  }
+
+  .acc-when { display: inline; }
+}
+
+.alert a {
+  color: inherit;
+  font-weight: 600;
+}

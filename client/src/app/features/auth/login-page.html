@@ -1,0 +1,52 @@
+<div class="auth">
+  <section class="brand-pane">
+    <div class="brand-row"><span class="brand-dot"></span> Ledgerline</div>
+    <div class="pitch">
+      <h2>Know where every dollar lands.</h2>
+      <p>Accounts, categories, and monthly insight — one quiet, precise ledger for your money.</p>
+    </div>
+    <svg class="spark" width="420" height="220" viewBox="0 0 420 220" fill="none">
+      <path d="M0 190 C 60 150, 90 200, 140 140 S 240 60, 300 100 S 390 40, 420 20"
+            stroke="white" stroke-width="3" stroke-linecap="round" />
+      <path d="M0 210 C 70 190, 110 215, 170 175 S 260 120, 330 140 S 400 90, 420 80"
+            stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+    </svg>
+  </section>
+
+  <section class="form-pane">
+    <div class="form-box">
+      <div>
+        <h1>Welcome back</h1>
+        <p class="lede">Sign in to your ledger.</p>
+      </div>
+
+      @if (scheduledForDeletion) {
+        <div class="notice" role="status">Your account is scheduled for deletion. Sign in within 30 days to restore it.</div>
+      }
+
+      @if (error(); as message) {
+        <div class="alert" role="alert">{{ message }}</div>
+      }
+
+      <form (ngSubmit)="submit()">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" class="input" type="email" name="email" required
+                 autocomplete="email" [(ngModel)]="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" class="input" type="password" name="password" required
+                 autocomplete="current-password" [(ngModel)]="password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="busy() || !email || !password">
+          {{ busy() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+
+      @if (features.accountSignup()) {
+        <div class="swap-link">New here? <a routerLink="/signup">Create an account</a></div>
+      }
+    </div>
+  </section>
+</div>

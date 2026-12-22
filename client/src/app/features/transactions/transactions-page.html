@@ -1,0 +1,176 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ title() }}</h1>
+      <div class="sub">{{ isIncome() ? 'Money coming in' : 'Money going out' }}</div>
+    </div>
+    <div class="header-tools">
+      @if (!loading()) {
+        <div class="header-total">
+          <span class="ht-label">Total</span>
+          <span class="ht-value num">{{ total() | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+      }
+      <button type="button" class="btn btn-primary" (click)="openCreate()">
+        <app-icon name="plus" [size]="16" /> New {{ itemLabel() }}
+      </button>
+    </div>
+  </header>
+
+  @if (!formOpen() && error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  @if (formOpen()) {
+    <dialog appModal class="modal" aria-labelledby="tx-form-title" (close)="closeForm()">
+      <form class="panel form-panel" (ngSubmit)="save()">
+        <div class="form-head">
+          <h2 id="tx-form-title">{{ editing() ? 'Edit ' + itemLabel() : 'New ' + itemLabel() }}</h2>
+          <button type="button" class="btn-icon" (click)="closeForm()" aria-label="Close form">
+            <app-icon name="close" />
+          </button>
+        </div>
+        @if (error(); as message) {
+          <div class="alert" role="alert">{{ message }}</div>
+        }
+        <div class="form-grid">
+          <div class="field">
+            <label for="tx-category">Category</label>
+            <select id="tx-category" class="select" name="categoryId" required [(ngModel)]="form.categoryId">
+              <option [ngValue]="null" disabled>Choose…</option>
+              @for (category of formCategories(); track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="tx-account">Account</label>
+            <select id="tx-account" class="select" name="accountId" required [(ngModel)]="form.accountId">
+              <option [ngValue]="null" disabled>Choose…</option>
+              @for (account of accounts(); track account.id) {
+                <option [ngValue]="account.id">{{ account.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="tx-amount">Amount</label>
+            <input id="tx-amount" class="input num" name="amount" type="number" min="0.01" step="0.01"
+                   required [(ngModel)]="form.amount" placeholder="0.00" />
+            @if (form.amount !== null && form.amount <= 0) {
+              <span class="field-error">Amount must be greater than 0.</span>
+            } @else if (amountOutOfBounds()) {
+              <span class="field-error">Use at most 2 decimal places (17 digits max).</span>
+            }
+          </div>
+          <div class="field span-2">
+            <label for="tx-desc">Note <span class="optional">(optional)</span></label>
+            <input id="tx-desc" class="input" name="description" maxlength="255"
+                   [(ngModel)]="form.description" placeholder="What was this for?" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !formValid()">
+            {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add ' + itemLabel() }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  }
+
+  @if (!loading() && showCategoryFilter()) {
+    <div class="filter-chips" role="group" aria-label="Filter by category">
+      <button type="button" class="chip" [class.selected]="selectedCategoryIds().size === 0"
+              (click)="clearCategoryFilter()">All</button>
+      @for (category of filterCategories(); track category.id) {
+        <button type="button" class="chip" [class.selected]="categorySelected(category.id)"
+                (click)="toggleCategoryFilter(category.id)">
+          {{ category.name }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card list-card">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="tx-skeleton"><div class="skeleton"></div></div>
+      }
+    </div>
+  } @else if (typedTransactions().length === 0) {
+    <div class="card empty">
+      <app-icon name="swap" [size]="34" />
+      <span class="empty-title">No {{ itemLabel() }} entries yet</span>
+      <p>Everything you add here flows straight into the dashboard.</p>
+      <button type="button" class="btn btn-primary" (click)="openCreate()">Add {{ isIncome() ? 'income' : 'an expense' }}</button>
+    </div>
+  } @else {
+    <div class="card list-card">
+      <div class="tx-grid tx-head">
+        @for (column of columns; track column.key) {
+          <button
+            type="button"
+            class="sort-btn"
+            [class.active]="sortKey() === column.key"
+            [class.right]="column.key === 'amount'"
+            [class.hide-sm]="column.key === 'category' || column.key === 'account'"
+            (click)="toggleSort(column.key)"
+            [attr.aria-label]="'Sort by ' + column.label"
+          >
+            {{ column.label }}
+            @if (sortKey() === column.key) {
+              <app-icon [name]="sortDirection() === 'asc' ? 'up' : 'down'" [size]="13" />
+            }
+          </button>
+        }
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="rows">
+        @if (sortedTransactions().length === 0) {
+          <p class="no-matches">No entries in the selected categories.</p>
+        }
+        @for (tx of paging.items(); track tx.id) {
+          <div class="tx-grid tx-row hover-actions">
+            <div class="tx-date">
+              <span class="tx-day num">{{ tx.updatedAt | date: 'dd' }}</span>
+              <span class="tx-mon">{{ tx.updatedAt | date: 'MMM' }}</span>
+            </div>
+            <div class="tx-main">
+              <span class="tx-desc">{{ tx.description || tx.categoryName }}</span>
+              <span class="tx-meta-sm">
+                <span class="badge" [class.badge-income]="tx.type === 'INCOME'"
+                      [class.badge-expense]="tx.type === 'EXPENSE'">{{ tx.categoryName }}</span>
+                <span class="tx-when">{{ tx.updatedAt | date: 'd MMM' }}</span>
+              </span>
+            </div>
+            <span class="hide-sm">
+              <span class="badge" [class.badge-income]="tx.type === 'INCOME'"
+                    [class.badge-expense]="tx.type === 'EXPENSE'">{{ tx.categoryName }}</span>
+            </span>
+            <span class="tx-account hide-sm">{{ tx.accountName }}</span>
+            <span class="tx-amount num" [class.income]="tx.type === 'INCOME'">
+              {{ tx.amount | currency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+            <div class="tx-actions">
+              @if (confirmingDelete() === tx.id) {
+                <button type="button" class="btn btn-danger btn-confirm" (click)="requestDelete(tx)">Confirm</button>
+                <button type="button" class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                  <app-icon name="close" [size]="15" />
+                </button>
+              } @else {
+                <button type="button" class="btn-icon" (click)="openEdit(tx)" aria-label="Edit entry">
+                  <app-icon name="pencil" [size]="15" />
+                </button>
+                <button type="button" class="btn-icon" (click)="requestDelete(tx)" aria-label="Delete entry">
+                  <app-icon name="trash" [size]="15" />
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <app-pager [paging]="paging" noun="entries" />
+    </div>
+  }
+</div>

@@ -1,0 +1,189 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Targets</h1>
+      <div class="sub">Savings goals and loan payoffs, projected from your fixed pace</div>
+    </div>
+    <div class="header-tools">
+      @if (!loading()) {
+        <div class="header-total">
+          <span class="ht-label">Monthly pace</span>
+          <span class="ht-value num">{{ monthlyNet() | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+      }
+      <button class="btn btn-primary" (click)="openCreate()">
+        <app-icon name="plus" [size]="16" /> New target
+      </button>
+    </div>
+  </header>
+
+  @if (!formOpen() && error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  @if (formOpen()) {
+    <dialog appModal class="modal" aria-labelledby="target-form-title" (close)="closeForm()">
+      <form class="panel form-panel" (ngSubmit)="save()">
+        <div class="form-head">
+          <h2 id="target-form-title">{{ editing() ? 'Edit target' : 'New target' }}</h2>
+          <button type="button" class="btn-icon" (click)="closeForm()" aria-label="Close form">
+            <app-icon name="close" />
+          </button>
+        </div>
+        @if (error(); as message) {
+          <div class="alert" role="alert">{{ message }}</div>
+        }
+        <div class="form-grid">
+          <div class="field">
+            <label for="target-name">Name</label>
+            <input id="target-name" class="input" name="name" required maxlength="100"
+                   [(ngModel)]="form.name" placeholder="e.g. Emergency fund, Pay off mortgage" />
+          </div>
+          <div class="field">
+            <label for="target-type">Type</label>
+            <select id="target-type" class="select" name="type" [(ngModel)]="form.type">
+              <option value="SAVINGS">Savings goal</option>
+              <option value="LOAN_PAYOFF">Loan payoff</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="target-amount">{{ form.type === 'SAVINGS' ? 'Target amount' : 'Current loan balance' }}</label>
+            <input id="target-amount" class="input num" name="amount" type="number" min="0.01" step="0.01"
+                   required [(ngModel)]="form.amount" placeholder="0.00" />
+            @if (form.amount !== null && form.amount <= 0) {
+              <span class="field-error">Must be greater than 0.</span>
+            }
+          </div>
+          @if (form.type === 'LOAN_PAYOFF') {
+            <div class="field">
+              <label for="target-rate">Interest rate (% per year)</label>
+              <input id="target-rate" class="input num" name="interestRate" type="number" min="0" step="0.001"
+                     required [(ngModel)]="form.interestRate" placeholder="e.g. 5.875" />
+            </div>
+            <div class="field">
+              <label for="target-payment">Monthly payment</label>
+              <input id="target-payment" class="input num" name="monthlyPayment" type="number" min="0.01" step="0.01"
+                     required [(ngModel)]="form.monthlyPayment" placeholder="0.00" />
+            </div>
+          }
+          <div class="field">
+            <label for="target-apy">Savings APY (%)</label>
+            <input id="target-apy" class="input num" name="savingsApy" type="number" min="0" step="0.01"
+                   [(ngModel)]="form.savingsApy" placeholder="optional" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !formValid()">
+            {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add target' }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  }
+
+  @if (loading()) {
+    @for (i of [1, 2]; track i) {
+      <div class="card target-card"><div class="skeleton" style="width: 100%; height: 120px"></div></div>
+    }
+  } @else if (targets().length === 0) {
+    @if (!formOpen()) {
+      <div class="card empty">
+        <app-icon name="target" [size]="34" />
+        <span class="empty-title">No targets yet</span>
+        <p>Add a savings goal or a loan payoff and each will project its own finish date.</p>
+        <button class="btn btn-primary" (click)="openCreate()">Add a target</button>
+      </div>
+    }
+  } @else {
+    @for (target of paging.items(); track target.id) {
+      @if (projection(target); as p) {
+        <div class="card target-card hover-actions">
+          <div class="target-head">
+            <div class="target-title">
+              <span class="target-name">{{ target.name }}</span>
+              <span class="badge" [class.badge-income]="target.type === 'SAVINGS'"
+                    [class.badge-expense]="target.type === 'LOAN_PAYOFF'">
+                {{ target.type === 'SAVINGS' ? 'Savings' : 'Loan payoff' }}
+              </span>
+            </div>
+            <div class="target-actions">
+              @if (confirmingDelete() === target.id) {
+                <button class="btn btn-danger btn-confirm" (click)="requestDelete(target)">Confirm</button>
+                <button class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                  <app-icon name="close" [size]="15" />
+                </button>
+              } @else {
+                <button class="btn-icon" (click)="openEdit(target)" [attr.aria-label]="'Edit ' + target.name">
+                  <app-icon name="pencil" [size]="15" />
+                </button>
+                <button class="btn-icon" (click)="requestDelete(target)" [attr.aria-label]="'Delete ' + target.name">
+                  <app-icon name="trash" [size]="15" />
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="target-stats">
+            <div class="mini-stat">
+              <span class="ms-label">{{ target.type === 'SAVINGS' ? 'Target' : 'Loan balance' }}</span>
+              <span class="ms-value num">{{ target.amount | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+            </div>
+            @if (target.type === 'LOAN_PAYOFF') {
+              <div class="mini-stat">
+                <span class="ms-label">Rate / payment</span>
+                <span class="ms-value num">{{ target.interestRate | number: '1.0-3' }}% ·
+                  {{ target.monthlyPayment | currency: 'USD' : 'symbol' : '1.0-2' }}</span>
+              </div>
+            }
+            @if (target.savingsApy !== null && target.savingsApy > 0) {
+              <div class="mini-stat">
+                <span class="ms-label">Savings APY</span>
+                <span class="ms-value num">{{ target.savingsApy | number: '1.0-3' }}%</span>
+              </div>
+            }
+            @if (p.reached) {
+              <div class="mini-stat">
+                <span class="ms-label">Status</span>
+                <span class="ms-value pos">{{ target.type === 'SAVINGS' ? 'Reached' : 'Savings cover payoff' }}</span>
+              </div>
+            } @else if (p.date; as date) {
+              @if (p.payoffBalance !== null) {
+                <div class="mini-stat">
+                  <span class="ms-label">Balance at payoff</span>
+                  <span class="ms-value num">{{ p.payoffBalance | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                </div>
+              }
+              <div class="mini-stat">
+                <span class="ms-label">Projected</span>
+                <span class="ms-value">{{ date | date: 'MMMM y' }} <span class="ms-note">({{ monthsLabel(p) }})</span></span>
+              </div>
+            } @else {
+              <div class="mini-stat">
+                <span class="ms-label">Projected</span>
+                <span class="ms-value">—</span>
+                <span class="ms-note">not reachable at the current pace</span>
+              </div>
+            }
+          </div>
+
+          @if (p.underpaying) {
+            <p class="target-warning">
+              The {{ target.monthlyPayment | currency: 'USD' : 'symbol' : '1.2-2' }} payment doesn't cover the
+              ~{{ monthlyInterest(target) | currency: 'USD' : 'symbol' : '1.2-2' }} monthly interest, so the
+              balance grows instead of amortizing — this loan only clears by paying it off in full.
+            </p>
+          }
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="p.progressPct"></div>
+          </div>
+          <p class="card-note num-note">
+            {{ saved() | currency: 'USD' : 'symbol' : '1.0-0' }} saved ·
+            {{ p.progressPct | number: '1.0-1' }}%
+          </p>
+        </div>
+      }
+    }
+    <app-pager [paging]="paging" noun="targets" />
+  }
+</div>

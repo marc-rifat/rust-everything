@@ -1,0 +1,57 @@
+<div class="page">
+  @if (error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  <form class="panel add-form" (ngSubmit)="add()">
+    <div class="field grow">
+      <label for="currency-code">New currency</label>
+      <input id="currency-code" class="input code-input" name="code" [(ngModel)]="newCode"
+             maxlength="3" placeholder="e.g. EUR" autocapitalize="characters" />
+      @if (newCode.trim() && !codeValid()) {
+        <span class="field-error">Use a 3-letter code like USD.</span>
+      }
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="saving() || !codeValid()">
+      <app-icon name="plus" [size]="16" /> Add
+    </button>
+  </form>
+
+  @if (loading()) {
+    <div class="card col">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton" style="width: 100%; height: 42px; margin: 8px 0"></div>
+      }
+    </div>
+  } @else if (currencies().length === 0) {
+    <div class="card empty">
+      <app-icon name="wallet" [size]="34" />
+      <span class="empty-title">No currencies yet</span>
+      <p>Add a 3-letter code above; accounts pick their currency from this list.</p>
+    </div>
+  } @else {
+    <div class="card col">
+      <ul class="rows currency-rows">
+        @for (currency of currencies(); track currency.id) {
+          <li>
+            <div class="currency-row hover-actions">
+              <span class="currency-code num">{{ currency.code }}</span>
+              @if (confirmingDelete() === currency.id) {
+                <button class="btn btn-danger btn-confirm" (click)="requestDelete(currency)">Confirm</button>
+                <button class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                  <app-icon name="close" [size]="15" />
+                </button>
+              } @else {
+                <button class="btn-icon" (click)="requestDelete(currency)"
+                        [attr.aria-label]="'Delete ' + currency.code">
+                  <app-icon name="trash" [size]="15" />
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="card-note">A currency can only be removed while no account uses it.</p>
+    </div>
+  }
+</div>

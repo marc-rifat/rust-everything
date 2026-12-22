@@ -1,0 +1,61 @@
+.add-form {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  .grow { flex: 1; min-width: 200px; }
+  .btn { height: 41px; }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.col {
+  padding: 20px 22px;
+}
+
+.col-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  h2 { font-size: 16px; font-weight: 600; }
+}
+
+.cat-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  min-height: 40px;
+
+  &.editing .input { flex: 1; padding: 7px 10px; }
+}
+
+.cat-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 14.5px;
+}
+
+.btn-confirm {
+  padding: 5px 10px;
+  font-size: 12.5px;
+  border: 1px solid rgba(176, 67, 45, 0.35);
+}
+
+@media (max-width: 800px) {
+  .columns { grid-template-columns: 1fr; }
+}

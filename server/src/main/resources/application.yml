@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: finance
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ledgerline
+    username: ledgerline
+    password: ""
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 240000
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200

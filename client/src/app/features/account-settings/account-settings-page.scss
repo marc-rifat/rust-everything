@@ -1,0 +1,67 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.col {
+  padding: 22px;
+  max-width: 640px;
+
+  h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+}
+
+.notice {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+
+.pw-form,
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+
+  .field {
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+.danger-card {
+  border-color: color-mix(in srgb, var(--negative) 35%, var(--line));
+}
+
+.danger-note {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+.delete-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--negative) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--negative) 30%, var(--line));
+  color: var(--ink);
+  font-size: 13.5px;
+}

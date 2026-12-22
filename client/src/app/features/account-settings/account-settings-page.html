@@ -1,0 +1,97 @@
+<div class="page">
+  @if (features.passwordChange()) {
+  <div class="card col">
+    <h2>Change password</h2>
+    @if (changeError(); as message) {
+      <div class="alert" role="alert">{{ message }}</div>
+    }
+    @if (changed()) {
+      <div class="notice">Password changed. Your current session stays signed in.</div>
+    }
+    <form class="pw-form" (ngSubmit)="changePassword()">
+      <div class="field">
+        <label for="current-pw">Current password</label>
+        <input id="current-pw" class="input" name="currentPassword" type="password"
+               autocomplete="current-password" required [(ngModel)]="currentPassword" />
+      </div>
+      <div class="field">
+        <label for="new-pw">New password</label>
+        <input id="new-pw" class="input" name="newPassword" type="password"
+               autocomplete="new-password" required minlength="8" [(ngModel)]="newPassword" />
+        <span class="hint">Minimum 8 characters.</span>
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="changing() || !passwordFormValid()">
+        {{ changing() ? 'Saving…' : 'Change password' }}
+      </button>
+    </form>
+  </div>
+  }
+
+  @if (features.savingsHistoryReset()) {
+  <div class="card col">
+    <h2>Reset savings history</h2>
+    <p class="danger-note">
+      Clears the “Savings over time” chart and restarts it from a single point at
+      your current total savings. Your accounts, entries, and balances are not
+      touched — only the recorded history behind the chart.
+    </p>
+    @if (resetError(); as message) {
+      <div class="alert" role="alert">{{ message }}</div>
+    }
+    @if (resetDone()) {
+      <div class="notice">Savings history reset. The chart now starts from your current total.</div>
+    }
+    @if (confirmingReset()) {
+      <div class="warn" role="alert">
+        This permanently erases the existing chart history and cannot be undone. Continue?
+      </div>
+      <div class="delete-actions">
+        <button class="btn btn-danger" type="button" (click)="resetSavingsHistory()"
+                [disabled]="resetting()">
+          {{ resetting() ? 'Resetting…' : 'Reset history' }}
+        </button>
+        <button class="btn btn-ghost" type="button" (click)="cancelReset()">Cancel</button>
+      </div>
+    } @else {
+      <button class="btn btn-ghost" type="button" (click)="resetSavingsHistory()">
+        <app-icon name="swap" [size]="15" /> Reset savings history
+      </button>
+    }
+  </div>
+  }
+
+  @if (features.accountDeletion()) {
+  <div class="card col danger-card">
+    <h2>Delete account</h2>
+    <p class="danger-note">
+      Schedules your account for deletion and signs you out everywhere. Your data —
+      accounts, entries, categories, labels, currencies, targets, and activity history —
+      is kept for 30 days. Sign back in within 30 days to restore everything. After that
+      it is permanently deleted and cannot be recovered.
+    </p>
+    @if (deleteError(); as message) {
+      <div class="alert" role="alert">{{ message }}</div>
+    }
+    @if (confirmingDelete()) {
+      <form class="delete-confirm" (ngSubmit)="deleteAccount()">
+        <div class="field">
+          <label for="delete-pw">Enter your password to confirm</label>
+          <input id="delete-pw" class="input" name="deletePassword" type="password"
+                 autocomplete="current-password" required [(ngModel)]="deletePassword" autofocus />
+        </div>
+        <div class="delete-actions">
+          <button class="btn btn-danger" type="submit"
+                  [disabled]="deleting() || deletePassword.length === 0">
+            {{ deleting() ? 'Deleting…' : 'Delete everything' }}
+          </button>
+          <button class="btn btn-ghost" type="button" (click)="cancelDelete()">Cancel</button>
+        </div>
+      </form>
+    } @else {
+      <button class="btn btn-danger" (click)="deleteAccount()">
+        <app-icon name="trash" [size]="15" /> Delete my account
+      </button>
+    }
+  </div>
+  }
+</div>

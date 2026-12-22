@@ -1,0 +1,200 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Accounts</h1>
+      <div class="sub">Where your money lives</div>
+    </div>
+    <div class="header-tools">
+      @if (!loading()) {
+        <div class="header-total">
+          <span class="ht-label">Total balance</span>
+          <span class="ht-value num" [class.neg]="totalBalance() < 0">
+            {{ totalBalance() | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
+      }
+      <button type="button" class="btn btn-primary" (click)="openCreate()">
+        <app-icon name="plus" [size]="16" /> New account
+      </button>
+    </div>
+  </header>
+
+  @if (!formOpen() && error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  @if (deleteBlocked(); as blocked) {
+    <div class="alert" role="alert">
+      Can't delete {{ blocked.name }} yet — it still has {{ blocked.summary }}.
+      Delete or reassign them on the <a routerLink="/income">Income</a> and
+      <a routerLink="/expenses">Expenses</a> pages, then try again.
+    </div>
+  }
+
+  @if (formOpen()) {
+    <dialog appModal class="modal" aria-labelledby="account-form-title" (close)="closeForm()">
+      <form class="panel form-panel" (ngSubmit)="save()">
+        <div class="form-head">
+          <h2 id="account-form-title">{{ editing() ? 'Edit account' : 'New account' }}</h2>
+          <button type="button" class="btn-icon" (click)="closeForm()" aria-label="Close form">
+            <app-icon name="close" />
+          </button>
+        </div>
+        @if (error(); as message) {
+          <div class="alert" role="alert">{{ message }}</div>
+        }
+        <div class="form-grid">
+          <div class="field">
+            <label for="acc-name">Name</label>
+            <input id="acc-name" class="input" name="name" required [(ngModel)]="form.name"
+                   placeholder="Everyday Checking" />
+          </div>
+          <div class="field">
+            <label for="acc-type">Type</label>
+            <select id="acc-type" class="select" name="type" [(ngModel)]="form.type">
+              @for (type of types; track type) {
+                <option [value]="type">{{ typeLabels[type] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="acc-balance">Balance</label>
+            <input id="acc-balance" class="input num" name="balance" type="number" step="0.01"
+                   required [(ngModel)]="form.balance" />
+          </div>
+          <div class="field">
+            <label for="acc-currency">Currency</label>
+            <select id="acc-currency" class="select" name="currency" [(ngModel)]="form.currency">
+              @for (currency of availableCurrencies(); track currency.id) {
+                <option [value]="currency.code">{{ currency.code }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        @if (availableLabels().length > 0) {
+          <div class="field labels-field">
+            <label>Labels</label>
+            <div class="label-picker">
+              @for (label of availableLabels(); track label.id) {
+                <button type="button" class="label-option" [class.selected]="labelSelected(label.id)"
+                        (click)="toggleLabel(label.id)">
+                  <span class="label-dot" [style.background]="label.color"></span>
+                  {{ label.name }}
+                </button>
+              }
+            </div>
+            <span class="hint">Group accounts for the dashboard’s per-label totals.</span>
+          </div>
+        }
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !form.name">
+            {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add account' }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  }
+
+  @if (!loading() && showLabelFilter()) {
+    <div class="filter-chips" role="group" aria-label="Filter by label">
+      <button type="button" class="chip" [class.selected]="selectedLabelIds().size === 0"
+              (click)="clearLabelFilter()">All</button>
+      @for (label of filterLabels(); track label.id) {
+        <button type="button" class="chip" [class.selected]="labelFilterSelected(label.id)"
+                (click)="toggleLabelFilter(label.id)">
+          <span class="label-dot" [style.background]="label.color"></span>
+          {{ label.name }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card list-card">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="acc-skeleton"><div class="skeleton"></div></div>
+      }
+    </div>
+  } @else if (accounts().length === 0) {
+    <div class="card empty">
+      <app-icon name="wallet" [size]="34" />
+      <span class="empty-title">No accounts yet</span>
+      <p>Create your first account — checking, savings, cash, or a credit card — to start tracking.</p>
+      <button type="button" class="btn btn-primary" (click)="openCreate()">Add an account</button>
+    </div>
+  } @else {
+    <div class="card list-card">
+      <div class="acc-grid acc-head">
+        @for (column of columns; track column.key) {
+          <button
+            type="button"
+            class="sort-btn"
+            [class.active]="sortKey() === column.key"
+            [class.right]="column.key === 'balance'"
+            [class.hide-sm]="column.key === 'type' || column.key === 'currency'"
+            (click)="toggleSort(column.key)"
+            [attr.aria-label]="'Sort by ' + column.label"
+          >
+            {{ column.label }}
+            @if (sortKey() === column.key) {
+              <app-icon [name]="sortDirection() === 'asc' ? 'up' : 'down'" [size]="13" />
+            }
+          </button>
+        }
+        <span aria-hidden="true"></span>
+      </div>
+
+      <div class="rows">
+        @if (sortedAccounts().length === 0) {
+          <p class="no-matches">No accounts with the selected labels.</p>
+        }
+        @for (account of paging.items(); track account.id) {
+          <div class="acc-grid acc-row hover-actions">
+            <div class="acc-date">
+              <span class="acc-day num">{{ account.updatedAt | date: 'dd' }}</span>
+              <span class="acc-mon">{{ account.updatedAt | date: 'MMM' }}</span>
+            </div>
+            <div class="acc-main">
+              <span class="account-name">{{ account.name }}</span>
+              @if (account.labels.length > 0) {
+                <span class="acc-labels">
+                  @for (label of account.labels; track label.id) {
+                    <span class="label-chip">
+                      <span class="label-dot" [style.background]="label.color"></span>{{ label.name }}
+                    </span>
+                  }
+                </span>
+              }
+              <span class="acc-meta-sm">
+                <span class="badge">{{ typeLabels[account.type] }}</span>
+                <span class="acc-when">{{ account.updatedAt | date: 'd MMM' }}</span>
+              </span>
+            </div>
+            <span class="hide-sm"><span class="badge">{{ typeLabels[account.type] }}</span></span>
+            <span class="acc-currency hide-sm">{{ account.currency }}</span>
+            <span class="account-balance num" [class.neg]="account.balance < 0">
+              {{ account.balance | currency: account.currency : 'symbol' : '1.2-2' }}
+            </span>
+            <div class="acc-actions">
+              @if (confirmingDelete() === account.id) {
+                <button type="button" class="btn btn-danger btn-confirm" (click)="requestDelete(account)">Confirm</button>
+                <button type="button" class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                  <app-icon name="close" [size]="15" />
+                </button>
+              } @else {
+                <button type="button" class="btn-icon" title="Edit account" (click)="openEdit(account)" [attr.aria-label]="'Edit ' + account.name">
+                  <app-icon name="pencil" [size]="15" />
+                </button>
+                <button type="button" class="btn-icon" title="Delete account" (click)="requestDelete(account)" [attr.aria-label]="'Delete ' + account.name">
+                  <app-icon name="trash" [size]="15" />
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <app-pager [paging]="paging" noun="accounts" />
+    </div>
+  }
+</div>

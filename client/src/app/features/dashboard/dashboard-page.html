@@ -1,0 +1,151 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <div class="sub">Your money at a glance</div>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  @if (loading()) {
+    <div class="stats">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="stat card"><div class="skeleton sk-label"></div><div class="skeleton sk-value"></div></div>
+      }
+    </div>
+    <div class="card chart-card"><div class="skeleton sk-chart"></div></div>
+  } @else if (summary(); as s) {
+    <div class="stats">
+      <div class="stat card" style="--i: 0">
+        <span class="stat-label">Income</span>
+        <span class="stat-value num">{{ s.totalIncome | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        <span class="stat-note">fixed monthly income</span>
+      </div>
+      <div class="stat card" style="--i: 1">
+        <span class="stat-label">Expenses</span>
+        <span class="stat-value num">{{ s.totalExpenses | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        <span class="stat-note">fixed monthly expenses</span>
+      </div>
+      <div class="stat card" style="--i: 2" [class.stat-negative]="s.netSavings < 0">
+        <span class="stat-label">Net savings</span>
+        <span class="stat-value num" [class.pos]="s.netSavings > 0" [class.neg]="s.netSavings < 0">
+          {{ s.netSavings | currency: 'USD' : 'symbol' : '1.2-2' }}
+        </span>
+        <span class="stat-note">income minus expenses</span>
+      </div>
+      <div class="stat card stat-accent" style="--i: 3">
+        <span class="stat-label">Total savings</span>
+        <span class="stat-value num">{{ s.totalSavings | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        <span class="stat-note">across all accounts</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <section class="card chart-card chart-section trend-card">
+        <h2 class="chart-title">Savings over time</h2>
+        @if (!hasSavingsTrend()) {
+          <div class="empty">
+            <app-icon name="inbox" [size]="34" />
+            <span class="empty-title">Tracking from here</span>
+            <p>Your savings line fills in as account balances change. Right now there’s a single starting point at {{ s.totalSavings | currency: 'USD' : 'symbol' : '1.2-2' }}.</p>
+          </div>
+        } @else {
+          <div class="line-wrap">
+            <app-chart type="line" [labels]="historyLabels()" [values]="historyValues()" [times]="historyTimes()" />
+          </div>
+        }
+      </section>
+
+      <section class="card chart-card chart-section">
+        <h2 class="chart-title">Spending by category</h2>
+        @if (s.expenseByCategory.length === 0) {
+          <div class="empty">
+            <app-icon name="inbox" [size]="34" />
+            <span class="empty-title">No expenses yet</span>
+            <p>Add expenses and the breakdown will appear here.</p>
+          </div>
+        } @else {
+          <div class="donut-wrap">
+            <div class="donut">
+              <app-chart type="doughnut" [labels]="expenseLabels()" [values]="expenseValues()" />
+              <div class="donut-center">
+                <span class="donut-total num">{{ s.totalExpenses | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                <span class="donut-caption">total spent</span>
+              </div>
+            </div>
+            <ul class="legend">
+              @for (item of s.expenseByCategory; track item.category; let i = $index) {
+                <li>
+                  <span class="dot" [style.background]="palette[i % palette.length]"></span>
+                  <span class="legend-name">{{ item.category }}</span>
+                  <span class="legend-share">{{ percentOfExpenses(item.total) }}</span>
+                  <span class="legend-amount num">{{ item.total | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+
+      <section class="card chart-card chart-section">
+        <h2 class="chart-title">Income sources</h2>
+        @if (s.incomeByCategory.length === 0) {
+          <div class="empty">
+            <app-icon name="inbox" [size]="34" />
+            <span class="empty-title">No income yet</span>
+            <p>Add income entries to see where money comes from.</p>
+          </div>
+        } @else {
+          <div class="donut-wrap">
+            <div class="donut">
+              <app-chart type="doughnut" [labels]="incomeLabels()" [values]="incomeValues()" />
+              <div class="donut-center">
+                <span class="donut-total num">{{ s.totalIncome | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                <span class="donut-caption">total income</span>
+              </div>
+            </div>
+            <ul class="legend">
+              @for (item of s.incomeByCategory; track item.category; let i = $index) {
+                <li>
+                  <span class="dot" [style.background]="palette[i % palette.length]"></span>
+                  <span class="legend-name">{{ item.category }}</span>
+                  <span class="legend-share">{{ percentOfIncome(item.total) }}</span>
+                  <span class="legend-amount num">{{ item.total | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+
+      @if (s.labelTotals.length > 0) {
+        <section class="card chart-card chart-section">
+          <h2 class="chart-title">Balances by label</h2>
+          <div class="donut-wrap">
+            <div class="donut">
+              <app-chart type="doughnut" [labels]="labelChartLabels()" [values]="labelChartValues()"
+                         [colors]="labelChartColors()" />
+              <div class="donut-center">
+                <span class="donut-total num">{{ labelChartTotal() | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                <span class="donut-caption">across labels</span>
+              </div>
+            </div>
+            <ul class="legend">
+              @for (item of s.labelTotals; track item.label) {
+                <li>
+                  <span class="dot" [style.background]="item.color"></span>
+                  <span class="legend-name">{{ item.label }}</span>
+                  <span class="legend-share">{{ item.accountCount }} {{ item.accountCount === 1 ? 'account' : 'accounts' }}</span>
+                  <span class="legend-amount num">{{ item.total | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

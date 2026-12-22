@@ -1,0 +1,66 @@
+<div class="page">
+  @if (error(); as message) {
+    <div class="alert" role="alert">{{ message }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card col">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton" style="width: 100%; height: 40px; margin: 8px 0"></div>
+      }
+    </div>
+  } @else if (entries().length === 0) {
+    <div class="card empty">
+      <app-icon name="inbox" [size]="34" />
+      <span class="empty-title">No activity yet</span>
+      <p>Every change you make — accounts, entries, categories, labels, currencies,
+        targets — is recorded here so you can always backtrack.</p>
+    </div>
+  } @else {
+    <div class="card col">
+      @for (group of dayGroups(); track group.day) {
+        <h2 class="act-day">{{ group.day }}</h2>
+        <ul class="activity-rows">
+          @for (entry of group.items; track entry.id) {
+            <li>
+              <span class="act-badge" [class.act-created]="entry.action === 'CREATED'"
+                    [class.act-updated]="entry.action === 'UPDATED'"
+                    [class.act-deleted]="entry.action === 'DELETED'">
+                {{ entry.action.toLowerCase() }}
+              </span>
+              <span class="act-entity">{{ entityLabel(entry) }}</span>
+              <span class="act-details">{{ entry.details }}</span>
+              <span class="act-time num">{{ entry.at | date: 'HH:mm' }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (feed(); as f) {
+        <div class="pager">
+          <div class="pager-nav">
+            @if (f.totalPages > 1) {
+              <button class="btn btn-ghost" [disabled]="f.page === 0" (click)="load(f.page - 1)">
+                <app-icon name="up" [size]="14" style="transform: rotate(-90deg)" /> Newer
+              </button>
+              <button class="btn btn-ghost" [disabled]="f.page >= f.totalPages - 1" (click)="load(f.page + 1)">
+                Older <app-icon name="up" [size]="14" style="transform: rotate(90deg)" />
+              </button>
+            }
+            <span class="pager-status">
+              Page {{ f.page + 1 }} of {{ f.totalPages }} · {{ f.totalItems }} entries
+            </span>
+          </div>
+          <label class="pager-size">
+            Per page
+            <select class="select" (change)="setPageSize(+$any($event.target).value)">
+              @for (size of sizeOptions; track size) {
+                <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      }
+      <p class="card-note">The log is append-only; entries are never edited or removed.</p>
+    </div>
+  }
+</div>
